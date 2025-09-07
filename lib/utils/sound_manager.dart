@@ -1,4 +1,5 @@
 import 'package:audioplayers/audioplayers.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SoundManager {
   static final AudioPlayer _player = AudioPlayer();
@@ -6,8 +7,17 @@ class SoundManager {
     "balloon_pop": "balloon_burst.mp3",
     "bomb_blast": "bomb_blast.mp3",
     "times_up": "times_up.mp3",
-    "coundown": "coundown_5_sec.mp3",
   };
+
+  /// Preload sounds (optional, helps reduce latency further)
+  /// Optional preload trick to warm up the decoder
+  static Future<void> preload() async {
+    for (var path in _sounds.values) {
+      final p = AudioPlayer();
+      await p.setSource(AssetSource(path));
+      await p.stop();
+    }
+  }
 
   // Play sound by key
   static Future<void> play(String soundKey) async {
@@ -15,6 +25,10 @@ class SoundManager {
     if (path == null) return;
 
     await _player.stop(); // stopping the previous sound
+    //access shared preferences to check if sound is on
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    bool isSoundOn = prefs.getBool('isSoundOn') ?? true;
+    if (!isSoundOn) return; // if sound is off, do nothing
     await _player.play(AssetSource(path));
   }
 

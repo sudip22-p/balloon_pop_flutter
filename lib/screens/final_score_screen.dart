@@ -1,8 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-class FinalScoreScreen extends StatelessWidget {
+class FinalScoreScreen extends StatefulWidget {
   const FinalScoreScreen({super.key, required this.finalScore});
   final double finalScore;
+
+  @override
+  State<FinalScoreScreen> createState() => _FinalScoreScreenState();
+}
+
+class _FinalScoreScreenState extends State<FinalScoreScreen> {
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((prefs) {
+      int highScore = prefs.getInt('highScore') ?? 0;
+      if (widget.finalScore > highScore) {
+        prefs.setInt('highScore', widget.finalScore.toInt());
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -11,7 +28,7 @@ class FinalScoreScreen extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 32),
         width: double.infinity,
         height: double.infinity,
-        color: Theme.of(context).primaryColor.withOpacity(0.3),
+        color: Theme.of(context).primaryColor.withAlpha(77),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.end,
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -53,7 +70,7 @@ class FinalScoreScreen extends StatelessWidget {
                   ),
                   SizedBox(height: 12),
                   Text(
-                    'Your Score : ${finalScore.toInt()}',
+                    'Your Score : ${widget.finalScore.toInt()}',
                     style: const TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w600,

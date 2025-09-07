@@ -41,7 +41,7 @@ class _BombBlastScreenState extends State<BombBlastScreen> {
         padding: const EdgeInsets.only(bottom: 32),
         width: double.infinity,
         height: double.infinity,
-        color: Theme.of(context).primaryColor.withOpacity(0.3),
+        color: Theme.of(context).primaryColor.withAlpha(77),
         child: Stack(
           children: [
             Positioned(
@@ -66,7 +66,7 @@ class _BombBlastScreenState extends State<BombBlastScreen> {
               height: double.infinity,
               width: double.infinity,
               child: SvgViewer.fromAsset(
-                path: AssetRoutes.bomb_blast,
+                path: AssetRoutes.bombBlast,
                 size: 100,
               ),
             ),

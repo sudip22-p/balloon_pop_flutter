@@ -1,7 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-class GameStarterPage extends StatelessWidget {
+class GameStarterPage extends StatefulWidget {
   const GameStarterPage({super.key});
+
+  @override
+  State<GameStarterPage> createState() => _GameStarterPageState();
+}
+
+class _GameStarterPageState extends State<GameStarterPage> {
+  @override
+  void initState() {
+    super.initState();
+    //initialize highscore and isSoundOn in shared preferences
+    SharedPreferences.getInstance().then((prefs) {
+      if (!prefs.containsKey('highScore')) {
+        prefs.setInt('highScore', 0);
+      }
+      if (!prefs.containsKey('isSoundOn')) {
+        prefs.setBool('isSoundOn', true);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +39,7 @@ class GameStarterPage extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 32),
         width: double.infinity,
         height: double.infinity,
-        color: Theme.of(context).primaryColor.withOpacity(0.3),
+        color: Theme.of(context).primaryColor.withAlpha(77),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.end,
           crossAxisAlignment: CrossAxisAlignment.center,

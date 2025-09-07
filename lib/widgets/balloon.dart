@@ -66,6 +66,9 @@ class _BalloonState extends State<Balloon> with SingleTickerProviderStateMixin {
   void initState() {
     super.initState();
     _controller = AnimationController(vsync: this);
+
+    //preloading the sound to prevent delays:
+    SoundManager.preload();
     // when a balloon reaches the top, respawn a new one
     _controller.addStatusListener((status) {
       if (status == AnimationStatus.completed) {
@@ -112,7 +115,7 @@ class _BalloonState extends State<Balloon> with SingleTickerProviderStateMixin {
               SoundManager.play("balloon_pop");
               widget.incrementScore();
               setState(() {
-                balloonImage = AssetRoutes.balloon_burst;
+                balloonImage = AssetRoutes.balloonBurst;
               });
               Future.delayed(const Duration(milliseconds: 200), () {
                 assignRandomDataToBalloon();

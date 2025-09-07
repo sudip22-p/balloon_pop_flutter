@@ -5,6 +5,7 @@ import 'package:pop_the_balloon/utils/sound_manager.dart';
 import 'package:pop_the_balloon/widgets/balloon.dart';
 import 'package:pop_the_balloon/widgets/bomb.dart';
 import 'dart:async';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class GameHomePage extends StatefulWidget {
   const GameHomePage({super.key});
@@ -14,11 +15,12 @@ class GameHomePage extends StatefulWidget {
 }
 
 class _GameHomePageState extends State<GameHomePage> {
-  int highScore = 222;
+  int highScore = 0;
   int timeMinutes = 2;
   int timeSeconds = 2;
   double score = 0;
   int refreshKey = 0;
+  IconData soundIcon = Icons.volume_up_outlined;
   Timer? _timer;
   void incrementScore() {
     setState(() {
@@ -33,6 +35,27 @@ class _GameHomePageState extends State<GameHomePage> {
       timeMinutes = 2;
       timeSeconds = 2;
     });
+  }
+
+  void changeSoundMode() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    bool isSoundOn = prefs.getBool('isSoundOn') ?? true;
+    prefs.setBool('isSoundOn', !isSoundOn);
+    fetchSoundIcon();
+  }
+
+  void fetchSoundIcon() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    bool isSoundOn = prefs.getBool('isSoundOn') ?? true;
+    if (isSoundOn) {
+      setState(() {
+        soundIcon = Icons.volume_up;
+      });
+    } else {
+      setState(() {
+        soundIcon = Icons.volume_off;
+      });
+    }
   }
 
   void gameOver() {
@@ -55,7 +78,15 @@ class _GameHomePageState extends State<GameHomePage> {
 
   @override
   void initState() {
+    fetchSoundIcon();
     super.initState();
+    SoundManager.preload(); // Preload sounds
+    //access and set high score from shared preferences
+    SharedPreferences.getInstance().then((prefs) {
+      setState(() {
+        highScore = prefs.getInt('highScore') ?? 0;
+      });
+    });
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (timeMinutes == 0 && timeSeconds == 0) {
         //add time ended sound
@@ -73,11 +104,6 @@ class _GameHomePageState extends State<GameHomePage> {
             timeSeconds--;
           }
         });
-      }
-      if (timeMinutes == 0 && timeSeconds == 5) {
-        //play tick tick sound
-        SoundManager.stop();
-        SoundManager.play("coundown");
       }
     });
   }
@@ -170,13 +196,16 @@ class _GameHomePageState extends State<GameHomePage> {
                 ),
                 Row(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(8),
+                    GestureDetector(
+                      onTap: changeSoundMode,
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Icon(soundIcon, size: 24),
                       ),
-                      child: Icon(Icons.mic, size: 24),
                     ),
                     SizedBox(width: 16),
                     GestureDetector(

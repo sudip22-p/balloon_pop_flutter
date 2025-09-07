@@ -36,6 +36,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   flutter_svg: ^2.2.1
   audioplayers: ^6.5.1
+  shared_preferences: ^2.5.3
 
 dev_dependencies:
   flutter_test:
@@ -63,12 +64,10 @@ flutter:
     - assets/balloon.svg
     - assets/balloon_burst.svg
     - assets/bomb.svg
-    - assets/bomb-1.svg
     - assets/bomb_blast.svg
     - assets/balloon_burst.mp3
     - assets/bomb_blast.mp3
     - assets/times_up.mp3
-    - assets/coundown_5_sec.mp3
   #   - images/a_dot_ham.jpeg
 
   # An image asset can refer to one or more resolution-specific "variants", see
