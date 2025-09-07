@@ -157,7 +157,7 @@ class _GameHomePageState extends State<GameHomePage> {
                   child: Column(
                     children: [
                       Text(
-                        "Blast Count",
+                        "Score",
                         style: TextStyle(fontSize: 16, color: Colors.black),
                       ),
                       Text(
