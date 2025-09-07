@@ -3,6 +3,7 @@ import 'package:pop_the_balloon/common/routes/asset_routes.dart';
 import 'package:pop_the_balloon/common/widgets/svg_viewer.dart';
 import 'dart:math';
 import 'package:pop_the_balloon/constants.dart';
+import 'package:pop_the_balloon/utils/sound_manager.dart';
 
 class Balloon extends StatefulWidget {
   const Balloon({
@@ -28,6 +29,7 @@ class _BalloonState extends State<Balloon> with SingleTickerProviderStateMixin {
   double maxX = 100;
   Color randomColor = balloonColors[0];
   String balloonImage = AssetRoutes.balloon;
+  double balloonSize = 100;
 
   void assignRandomDataToBalloon() {
     final screenWidth = MediaQuery.of(context).size.width;
@@ -44,6 +46,7 @@ class _BalloonState extends State<Balloon> with SingleTickerProviderStateMixin {
       maxX = screenWidth - 80;
       maxY = screenHeight - 250;
       randomColor = balloonColors[randomColorIndex];
+      balloonSize = 60 + _random.nextDouble() * 60;
     });
     // reset animation: from below screen (-100) to above screen (screenHeight + 100)
     _animation = Tween<double>(
@@ -54,7 +57,7 @@ class _BalloonState extends State<Balloon> with SingleTickerProviderStateMixin {
 
     _controller
       ..duration =
-          Duration(seconds: 3 + _random.nextInt(9)) // 3–12s float
+          Duration(seconds: 5 + _random.nextInt(7)) // 5–12s float
       ..reset()
       ..forward();
   }
@@ -103,6 +106,10 @@ class _BalloonState extends State<Balloon> with SingleTickerProviderStateMixin {
           left: balloonX,
           child: GestureDetector(
             onTap: () {
+              //stop the previous sounds
+              SoundManager.stop();
+              // play the balloon pop sound
+              SoundManager.play("balloon_pop");
               widget.incrementScore();
               setState(() {
                 balloonImage = AssetRoutes.balloon_burst;
@@ -116,7 +123,7 @@ class _BalloonState extends State<Balloon> with SingleTickerProviderStateMixin {
             },
             child: SvgViewer.fromAsset(
               path: balloonImage,
-              size: 100,
+              size: balloonSize,
               colorFilter: ColorFilter.mode(randomColor, BlendMode.srcIn),
             ),
           ),

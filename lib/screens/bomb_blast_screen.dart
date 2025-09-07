@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pop_the_balloon/common/routes/asset_routes.dart';
 import 'package:pop_the_balloon/common/widgets/svg_viewer.dart';
 import 'package:pop_the_balloon/screens/final_score_screen.dart';
+import 'package:pop_the_balloon/utils/sound_manager.dart';
 
 class BombBlastScreen extends StatefulWidget {
   final double finalScore;
@@ -16,7 +17,10 @@ class _BombBlastScreenState extends State<BombBlastScreen> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(milliseconds: 1200), () {
+
+    //playing the blast sound
+    SoundManager.play("bomb_blast");
+    Future.delayed(const Duration(milliseconds: 1500), () {
       if (mounted) {
         Navigator.pushReplacement(
           context,

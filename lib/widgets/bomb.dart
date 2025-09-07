@@ -3,6 +3,8 @@ import 'package:pop_the_balloon/common/routes/asset_routes.dart';
 import 'package:pop_the_balloon/common/widgets/svg_viewer.dart';
 import 'dart:math';
 
+import 'package:pop_the_balloon/constants.dart';
+
 class Bomb extends StatefulWidget {
   const Bomb({super.key, required this.gameOver, required this.refreshKey});
 
@@ -21,10 +23,13 @@ class _BombState extends State<Bomb> with SingleTickerProviderStateMixin {
   double bombY = 0;
   double maxY = 100;
   double maxX = 100;
+  Color randomColor = balloonColors[0];
+  double bombSize = 80;
 
   void assignRandomDataToBomb() {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
+    int randomColorIndex = _random.nextInt(balloonColors.length);
     setState(() {
       bombX =
           _random.nextDouble() *
@@ -34,6 +39,8 @@ class _BombState extends State<Bomb> with SingleTickerProviderStateMixin {
       bombY = -(100 + _random.nextDouble() * 300);
       maxX = screenWidth - 80;
       maxY = screenHeight - 250;
+      randomColor = balloonColors[randomColorIndex];
+      bombSize = 50 + _random.nextDouble() * 50;
     });
     // reset animation: from below screen (-100) to above screen (screenHeight + 100)
     _animation = Tween<double>(
@@ -44,7 +51,7 @@ class _BombState extends State<Bomb> with SingleTickerProviderStateMixin {
 
     _controller
       ..duration =
-          Duration(seconds: 3 + _random.nextInt(9)) // 3–12s float
+          Duration(seconds: 5 + _random.nextInt(12)) // 5–12s float
       ..reset()
       ..forward();
   }
@@ -95,7 +102,11 @@ class _BombState extends State<Bomb> with SingleTickerProviderStateMixin {
             onTap: () {
               widget.gameOver();
             },
-            child: SvgViewer.fromAsset(path: AssetRoutes.bomb, size: 80),
+            child: SvgViewer.fromAsset(
+              path: AssetRoutes.bomb,
+              size: bombSize,
+              colorFilter: ColorFilter.mode(randomColor, BlendMode.srcIn),
+            ),
           ),
         );
       },
