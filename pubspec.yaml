@@ -61,13 +61,14 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
-    - assets/balloon.svg
-    - assets/balloon_burst.svg
-    - assets/bomb.svg
-    - assets/bomb_blast.svg
-    - assets/balloon_burst.mp3
-    - assets/bomb_blast.mp3
-    - assets/times_up.mp3
+    - assets/svgs/balloon_burst.svg
+    - assets/svgs/balloon.svg
+    - assets/svgs/bomb_blast.svg
+    - assets/svgs/bomb.svg
+    - assets/sounds/bomb_blast.mp3
+    - assets/sounds/countdown_5_sec.mp3
+    - assets/sounds/game_background.mp3
+    - assets/sounds/times_up.mp3
   #   - images/a_dot_ham.jpeg
 
   # An image asset can refer to one or more resolution-specific "variants", see

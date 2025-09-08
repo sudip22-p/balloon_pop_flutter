@@ -1,36 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:pop_the_balloon/common/routes/asset_routes.dart';
 import 'package:pop_the_balloon/common/widgets/svg_viewer.dart';
-import 'package:pop_the_balloon/screens/final_score_screen.dart';
 import 'package:pop_the_balloon/utils/sound_manager.dart';
 
 class BombBlastScreen extends StatefulWidget {
-  final double finalScore;
-
-  const BombBlastScreen({super.key, required this.finalScore});
+  const BombBlastScreen({super.key});
 
   @override
   State<BombBlastScreen> createState() => _BombBlastScreenState();
 }
 
 class _BombBlastScreenState extends State<BombBlastScreen> {
+  double? finalScore;
   @override
-  void initState() {
-    super.initState();
-
-    //playing the blast sound
-    SoundManager.play("bomb_blast");
-    Future.delayed(const Duration(milliseconds: 1500), () {
-      if (mounted) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute<void>(
-            builder: (BuildContext context) =>
-                FinalScoreScreen(finalScore: widget.finalScore),
-          ),
-        );
-      }
-    });
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (finalScore == null) {
+      final args = ModalRoute.of(context)!.settings.arguments as Map?;
+      finalScore = args?['finalScore'];
+      //playing the blast sound
+      SoundManager.play("bomb_blast");
+      Future.delayed(const Duration(milliseconds: 1500), () {
+        if (mounted) {
+          Navigator.pushReplacementNamed(
+            context,
+            '/final_score',
+            arguments: {'finalScore': finalScore},
+          );
+        }
+      });
+    }
   }
 
   @override

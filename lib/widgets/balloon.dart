@@ -3,7 +3,6 @@ import 'package:pop_the_balloon/common/routes/asset_routes.dart';
 import 'package:pop_the_balloon/common/widgets/svg_viewer.dart';
 import 'dart:math';
 import 'package:pop_the_balloon/constants.dart';
-import 'package:pop_the_balloon/utils/sound_manager.dart';
 
 class Balloon extends StatefulWidget {
   const Balloon({
@@ -66,9 +65,6 @@ class _BalloonState extends State<Balloon> with SingleTickerProviderStateMixin {
   void initState() {
     super.initState();
     _controller = AnimationController(vsync: this);
-
-    //preloading the sound to prevent delays:
-    SoundManager.preload();
     // when a balloon reaches the top, respawn a new one
     _controller.addStatusListener((status) {
       if (status == AnimationStatus.completed) {
@@ -109,10 +105,6 @@ class _BalloonState extends State<Balloon> with SingleTickerProviderStateMixin {
           left: balloonX,
           child: GestureDetector(
             onTap: () {
-              //stop the previous sounds
-              SoundManager.stop();
-              // play the balloon pop sound
-              SoundManager.play("balloon_pop");
               widget.incrementScore();
               setState(() {
                 balloonImage = AssetRoutes.balloonBurst;

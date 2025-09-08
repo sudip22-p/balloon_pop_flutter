@@ -2,27 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class FinalScoreScreen extends StatefulWidget {
-  const FinalScoreScreen({super.key, required this.finalScore});
-  final double finalScore;
+  const FinalScoreScreen({super.key});
 
   @override
   State<FinalScoreScreen> createState() => _FinalScoreScreenState();
 }
 
 class _FinalScoreScreenState extends State<FinalScoreScreen> {
-  @override
-  void initState() {
-    super.initState();
-    SharedPreferences.getInstance().then((prefs) {
-      int highScore = prefs.getInt('highScore') ?? 0;
-      if (widget.finalScore > highScore) {
-        prefs.setInt('highScore', widget.finalScore.toInt());
-      }
-    });
+  void updateFinalScore(double finalScore) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    int highScore = prefs.getInt('highScore') ?? 0;
+    if (finalScore > highScore) {
+      await prefs.setInt('highScore', finalScore.toInt());
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final args = ModalRoute.of(context)!.settings.arguments as Map?;
+    final double? finalScore = args?['finalScore'];
+    updateFinalScore(finalScore!);
     return Scaffold(
       body: Container(
         padding: const EdgeInsets.only(bottom: 32),
@@ -70,7 +69,7 @@ class _FinalScoreScreenState extends State<FinalScoreScreen> {
                   ),
                   SizedBox(height: 12),
                   Text(
-                    'Your Score : ${widget.finalScore.toInt()}',
+                    'Your Score : ${finalScore.toInt()}',
                     style: const TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w600,

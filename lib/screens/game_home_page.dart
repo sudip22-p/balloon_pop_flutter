@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:pop_the_balloon/screens/bomb_blast_screen.dart';
-import 'package:pop_the_balloon/screens/final_score_screen.dart';
 import 'package:pop_the_balloon/utils/sound_manager.dart';
 import 'package:pop_the_balloon/widgets/balloon.dart';
 import 'package:pop_the_balloon/widgets/bomb.dart';
@@ -37,7 +35,12 @@ class _GameHomePageState extends State<GameHomePage> {
     });
   }
 
-  void changeSoundMode() async {
+  void changeSoundMode(IconData soundIcon) async {
+    if (soundIcon == Icons.volume_up) {
+      SoundManager.stop();
+    } else {
+      SoundManager.play("background_music");
+    }
     SharedPreferences prefs = await SharedPreferences.getInstance();
     bool isSoundOn = prefs.getBool('isSoundOn') ?? true;
     prefs.setBool('isSoundOn', !isSoundOn);
@@ -59,20 +62,18 @@ class _GameHomePageState extends State<GameHomePage> {
   }
 
   void gameOver() {
-    Navigator.pushReplacement(
+    Navigator.pushReplacementNamed(
       context,
-      MaterialPageRoute<void>(
-        builder: (BuildContext context) => BombBlastScreen(finalScore: score),
-      ),
+      '/bomb_blast',
+      arguments: {'finalScore': score},
     );
   }
 
   void gameOverWithoutBlast() {
-    Navigator.pushReplacement(
+    Navigator.pushReplacementNamed(
       context,
-      MaterialPageRoute<void>(
-        builder: (BuildContext context) => FinalScoreScreen(finalScore: score),
-      ),
+      '/final_score',
+      arguments: {'finalScore': score},
     );
   }
 
@@ -80,7 +81,6 @@ class _GameHomePageState extends State<GameHomePage> {
   void initState() {
     fetchSoundIcon();
     super.initState();
-    SoundManager.preload(); // Preload sounds
     //access and set high score from shared preferences
     SharedPreferences.getInstance().then((prefs) {
       setState(() {
@@ -88,6 +88,15 @@ class _GameHomePageState extends State<GameHomePage> {
       });
     });
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (timeMinutes == 2 && timeSeconds == 2) {
+        //play background music
+        SoundManager.play("background_music");
+      }
+      if (timeMinutes == 0 && timeSeconds == 5) {
+        //play tick tick sound
+        SoundManager.stop();
+        SoundManager.play("tick_tick");
+      }
       if (timeMinutes == 0 && timeSeconds == 0) {
         //add time ended sound
         SoundManager.stop();
@@ -197,7 +206,9 @@ class _GameHomePageState extends State<GameHomePage> {
                 Row(
                   children: [
                     GestureDetector(
-                      onTap: changeSoundMode,
+                      onTap: () {
+                        changeSoundMode(soundIcon);
+                      },
                       child: Container(
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(

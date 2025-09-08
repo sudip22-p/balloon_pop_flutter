@@ -4,20 +4,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 class SoundManager {
   static final AudioPlayer _player = AudioPlayer();
   static final Map<String, String> _sounds = {
-    "balloon_pop": "balloon_burst.mp3",
-    "bomb_blast": "bomb_blast.mp3",
-    "times_up": "times_up.mp3",
+    "background_music": "sounds/game_background.mp3",
+    "tick_tick": "sounds/countdown_5_sec.mp3",
+    "bomb_blast": "sounds/bomb_blast.mp3",
+    "times_up": "sounds/times_up.mp3",
   };
-
-  /// Preload sounds (optional, helps reduce latency further)
-  /// Optional preload trick to warm up the decoder
-  static Future<void> preload() async {
-    for (var path in _sounds.values) {
-      final p = AudioPlayer();
-      await p.setSource(AssetSource(path));
-      await p.stop();
-    }
-  }
 
   // Play sound by key
   static Future<void> play(String soundKey) async {
